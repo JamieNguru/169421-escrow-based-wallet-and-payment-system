@@ -4,6 +4,7 @@ import { FieldValue } from "firebase-admin/firestore";
 
 import { getDb } from "../config/firebase";
 import { createUser } from "../services/userService";
+import { IDENTITIES } from "./demoIdentities";
 
 type Tier = "high" | "medium" | "low" | "new";
 
@@ -65,11 +66,13 @@ const TIERS = Object.keys(HISTORIES) as Tier[];
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 
-const email = (role: "worker" | "client", tier: string) => `${role}.${tier}@demo.test`;
+const email = (role: "worker" | "client", tier: string) => IDENTITIES[`${role}.${tier}`]?.email ?? `${role}.${tier}@demo.test`;
+const nameOf = (role: "worker" | "client", tier: string) =>
+  IDENTITIES[`${role}.${tier}`]?.name ?? `Demo ${role === "worker" ? "Worker" : "Client"} ${tier[0].toUpperCase()}${tier.slice(1)}`;
 
 async function ensureUser(role: "worker" | "client", tier: string, password: string): Promise<string> {
   const db = getDb();
-  const name = `Demo ${role === "worker" ? "Worker" : "Client"} ${tier[0].toUpperCase()}${tier.slice(1)}`;
+  const name = nameOf(role, tier);
   try {
     const created = await createUser({ name, email: email(role, tier), role, password, acceptTerms: true });
     console.log(`Created ${role} ${created.email} (${created.id})`);
@@ -336,8 +339,8 @@ async function main() {
   const watchWorker = await ensureUser("worker", "watch", password);
   const watchClient = await ensureUser("client", "watch", password);
   await seedHistory("watch", watchClient, watchWorker, WATCH_HISTORY);
-  await seedVerified(workerIds.high, "Demo Worker High", "A123456789Z");
-  await seedVerified(watchWorker, "Demo Worker Watch");
+  await seedVerified(workerIds.high, nameOf("worker", "high"), "A123456789Z");
+  await seedVerified(watchWorker, nameOf("worker", "watch"));
   await setBalance(watchWorker, 150_000);
   await setPhone(watchWorker, SANDBOX_PHONE);
 }
