@@ -18,6 +18,7 @@ import Landing from './pages/Landing'
 import Terms from './pages/Terms'
 import ChooseWorker from './pages/client/ChooseWorker'
 import ClientDashboard from './pages/client/Dashboard'
+import JobDetails from './pages/client/JobDetails'
 import PayEscrow from './pages/client/PayEscrow'
 import PostJob from './pages/client/PostJob'
 import ReleasePayment from './pages/client/ReleasePayment'
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/client" element={<AppShell role="client" />}>
           <Route index element={<ClientDashboard />} />
           <Route path="post-job" element={<PostJob />} />
+          <Route path="jobs/:jobId" element={<JobDetails />} />
           <Route path="jobs/:jobId/applicants" element={<ChooseWorker />} />
           <Route path="jobs/:jobId/pay" element={<PayEscrow />} />
           <Route path="jobs/:jobId/release" element={<ReleasePayment />} />
